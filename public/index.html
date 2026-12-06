@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RescateFauna · Rescate de fauna silvestre en Costa Rica</title>
+  <meta name="description" content="Plataforma para reportar animales silvestres heridos y coordinar su rescate en Costa Rica.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+
+  <!-- Tipografías -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Mapa (Leaflet) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css?v=12">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <!-- ============ INICIAR SESIÓN / CREAR CUENTA ============ -->
+  <section class="acceso" id="pantallaAcceso" hidden>
+    <div class="acceso-foto">
+      <div class="acceso-foto-texto">
+        <img src="img/logo.svg" alt="" width="56" height="56">
+        <h1>Cada rescate empieza con un reporte.</h1>
+        <p>Una red de ciudadanos, voluntarios y centros de rescate para que ningún animal silvestre herido se quede sin ayuda en Costa Rica.</p>
+      </div>
+      <p class="credito">Foto: Aleksandar Popovski en Unsplash · Limón, Costa Rica</p>
+    </div>
+
+    <div class="acceso-panel">
+      <div class="acceso-caja">
+        <a class="acceso-marca" href="#">
+          <img src="img/logo.svg" alt="" width="44" height="44">
+          <span>RescateFauna</span>
+        </a>
+
+        <!-- Iniciar sesión -->
+        <form id="formLogin" novalidate>
+          <h2>Iniciar sesión</h2>
+          <p class="acceso-sub">Entre con su correo para reportar y dar seguimiento a los rescates.</p>
+          <div class="campo">
+            <label for="l_correo">Correo electrónico</label>
+            <input type="email" id="l_correo" name="correo" autocomplete="email" required>
+          </div>
+          <div class="campo">
+            <label for="l_clave">Contraseña</label>
+            <div class="clave">
+              <input type="password" id="l_clave" name="contrasena" autocomplete="current-password" required>
+              <button type="button" class="ver-clave" aria-label="Mostrar contraseña" data-ver="l_clave"></button>
+            </div>
+          </div>
+          <p class="error-form" role="alert"></p>
+          <button type="submit" class="btn btn-primario btn-ancho">Iniciar sesión</button>
+          <p class="acceso-cambio">¿No tiene cuenta? <a href="#" data-ir="registro">Crear una cuenta</a></p>
+        </form>
+
+        <!-- Crear cuenta -->
+        <form id="formRegistro" novalidate hidden>
+          <h2>Crear cuenta</h2>
+
+          <fieldset class="elegir-rol">
+            <legend>¿Cómo quiere participar?</legend>
+            <label class="rol-opcion">
+              <input type="radio" name="rol" value="ciudadano" checked>
+              <span class="rol-tarjeta"><span class="rol-icono" aria-hidden="true" data-icono="reportes" data-tam="26"></span>
+                <strong>Quiero reportar</strong><small>Aviso cuando veo un animal herido y sigo el caso.</small></span>
+            </label>
+            <label class="rol-opcion">
+              <input type="radio" name="rol" value="voluntario">
+              <span class="rol-tarjeta"><span class="rol-icono" aria-hidden="true" data-icono="voluntarios" data-tam="26"></span>
+                <strong>Quiero ser voluntario</strong><small>Recibo avisos de rescates cerca y ayudo con traslados.</small></span>
+            </label>
+          </fieldset>
+
+          <div class="campo">
+            <label for="r_nombre">Nombre completo</label>
+            <input type="text" id="r_nombre" name="nombre" autocomplete="name" required>
+          </div>
+          <div class="form-rejilla">
+            <div class="campo">
+              <label for="r_correo">Correo electrónico</label>
+              <input type="email" id="r_correo" name="correo" autocomplete="email" required>
+            </div>
+            <div class="campo">
+              <label for="r_tel">Teléfono <span class="solo-voluntario" hidden>*</span></label>
+              <input type="tel" id="r_tel" name="telefono" autocomplete="tel" placeholder="8888-8888">
+            </div>
+          </div>
+          <div class="form-rejilla">
+            <div class="campo">
+              <label for="r_clave">Contraseña</label>
+              <div class="clave">
+                <input type="password" id="r_clave" name="contrasena" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="ver-clave" aria-label="Mostrar contraseña" data-ver="r_clave"></button>
+              </div>
+              <p class="campo-ayuda">Mínimo 6 caracteres.</p>
+            </div>
+            <div class="campo">
+              <label for="r_clave2">Repetir contraseña</label>
+              <div class="clave">
+                <input type="password" id="r_clave2" name="contrasena2" autocomplete="new-password" required>
+                <button type="button" class="ver-clave" aria-label="Mostrar contraseña" data-ver="r_clave2"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="datos-voluntario" id="datosVoluntario" hidden>
+            <p class="datos-voluntario-titulo">Datos de voluntario</p>
+            <div class="campo">
+              <label>Zona donde puede ayudar *</label>
+              <div id="zonaVoluntario"></div>
+            </div>
+            <div class="campo">
+              <span class="etiqueta-campo">Días disponibles</span>
+              <div class="dias">
+                <label class="dia"><input type="checkbox" name="dias" value="lunes"><span>Lun</span></label><label class="dia"><input type="checkbox" name="dias" value="martes"><span>Mar</span></label><label class="dia"><input type="checkbox" name="dias" value="miércoles"><span>Mié</span></label><label class="dia"><input type="checkbox" name="dias" value="jueves"><span>Jue</span></label><label class="dia"><input type="checkbox" name="dias" value="viernes"><span>Vie</span></label><label class="dia"><input type="checkbox" name="dias" value="sábado"><span>Sáb</span></label><label class="dia"><input type="checkbox" name="dias" value="domingo"><span>Dom</span></label>
+              </div>
+            </div>
+            <div class="form-rejilla">
+              <div class="campo"><label for="r_hi">Desde</label><input type="time" id="r_hi" name="hora_inicio" value="08:00"></div>
+              <div class="campo"><label for="r_hf">Hasta</label><input type="time" id="r_hf" name="hora_fin" value="17:00"></div>
+            </div>
+            <div class="form-rejilla">
+              <div class="campo campo-check"><input type="checkbox" id="r_vehiculo" name="tiene_vehiculo"><label for="r_vehiculo">Tengo vehículo para traslados</label></div>
+              <div class="campo" id="r_tipo_campo" hidden>
+                <label for="r_tipo">Tipo de vehículo</label>
+                <select id="r_tipo" name="tipo_vehiculo"><option>carro</option><option>moto</option><option>pickup</option></select>
+              </div>
+            </div>
+          </div>
+
+          <p class="error-form" role="alert"></p>
+          <button type="submit" class="btn btn-primario btn-ancho">Crear cuenta</button>
+          <p class="acceso-cambio">¿Ya tiene cuenta? <a href="#" data-ir="login">Iniciar sesión</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APLICACIÓN ============ -->
+  <header class="barra-movil" id="barraMovil" hidden>
+    <button class="btn-menu" id="btnMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="lateral">☰</button>
+    <img src="img/logo.svg" alt="" width="28" height="28">
+    <span class="marca-texto">RescateFauna</span>
+  </header>
+
+  <div class="app" id="app" hidden>
+    <nav class="lateral" id="lateral" aria-label="Menú principal">
+      <a class="marca" href="#inicio">
+        <img src="img/logo.svg" alt="" width="42" height="42">
+        <span class="marca-nombre">RescateFauna</span>
+      </a>
+
+      <div class="perfil">
+        <span class="avatar" id="perfilAvatar" aria-hidden="true"></span>
+        <span class="perfil-texto">
+          <strong id="perfilNombre"></strong>
+          <small id="perfilRol"></small>
+        </span>
+      </div>
+
+      <ul class="menu">
+        <li><a href="#inicio" data-ruta="inicio"><span class="menu-icono" aria-hidden="true" data-icono="inicio"></span>Inicio</a></li>
+        <li><a href="#reportar" data-ruta="reportar" class="menu-destacado"><span class="menu-icono" aria-hidden="true" data-icono="mas"></span>Reportar un animal</a></li>
+        <li><a href="#seguimiento" data-ruta="seguimiento"><span class="menu-icono" aria-hidden="true" data-icono="buscar"></span>Seguir un reporte</a></li>
+        <li><a href="#mapa" data-ruta="mapa"><span class="menu-icono" aria-hidden="true" data-icono="mapa"></span>Mapa</a></li>
+        <li><a href="#cercanos" data-ruta="cercanos"><span class="menu-icono" aria-hidden="true" data-icono="pin"></span>Voluntarios cercanos</a></li>
+        <li id="menuDonar"><a href="#donar" data-ruta="donar"><span class="menu-icono" aria-hidden="true" data-icono="voluntarios"></span>Donar</a></li>
+      </ul>
+
+      <div id="menuAdmin" hidden>
+        <p class="menu-grupo">Casos</p>
+        <ul class="menu" id="menuCasos"></ul>
+        <p class="menu-grupo">Personas y lugares</p>
+        <ul class="menu" id="menuPersonas"></ul>
+        <p class="menu-grupo">Sistema</p>
+        <ul class="menu" id="menuSistema"></ul>
+      </div>
+
+      <button class="btn-salir" id="btnSalir" type="button"><span class="menu-icono" aria-hidden="true" data-icono="salir"></span>Cerrar sesión</button>
+    </nav>
+
+    <div class="principal">
+      <header class="barra-superior">
+        <p class="saludo" id="saludo"></p>
+        <div class="barra-derecha">
+          <form class="buscador" id="buscadorCodigo" role="search">
+            <label for="buscarCodigo" class="saltar">Buscar reporte por código</label>
+            <input type="search" id="buscarCodigo" placeholder="Buscar reporte: REP-0001">
+          </form>
+          <div class="campana-envoltura">
+            <button type="button" class="campana" id="campana" aria-label="Avisos" aria-expanded="false" aria-controls="panelAvisos">
+              <span data-icono="notificaciones"></span><span class="campana-num" id="campanaNum" hidden></span>
+            </button>
+            <div class="panel-avisos" id="panelAvisos" hidden></div>
+          </div>
+          <span class="avatar avatar-chico" id="avatarArriba" aria-hidden="true"></span>
+        </div>
+      </header>
+      <main id="contenido" tabindex="-1">
+        <div id="vista"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Ventana para formularios -->
+  <dialog id="modal" aria-labelledby="modalTitulo">
+    <form method="dialog" id="modalForm" novalidate>
+      <header class="modal-cabeza">
+        <h2 id="modalTitulo">Nuevo registro</h2>
+        <button type="button" class="btn-cerrar" id="modalCerrar" aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-cuerpo" id="modalCuerpo"></div>
+      <footer class="modal-pie">
+        <p class="error-form" id="modalError" role="alert"></p>
+        <button type="button" class="btn btn-secundario" id="modalCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primario" id="modalGuardar">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+
+  <script src="js/iconos.js?v=12"></script>
+  <script src="js/api.js?v=12"></script>
+  <script src="js/utilidades.js?v=12"></script>
+  <script src="js/graficos.js?v=12"></script>
+  <script src="js/lugar.js?v=12"></script>
+  <script src="js/identificar.js?v=12"></script>
+  <script src="js/formularios.js?v=12"></script>
+  <script src="js/avisos.js?v=12"></script>
+  <script src="js/donar.js?v=12"></script>
+  <script src="js/vistas.js?v=12"></script>
+  <script src="js/acceso.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
+</body>
+</html>
