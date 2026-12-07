@@ -1,10 +1,3 @@
-// Catálogo de fauna silvestre de Costa Rica para RescateFauna.
-// Cada especie tiene rasgos sencillos (colores, tamaño y señas) para que
-// cualquier persona pueda identificar aproximadamente al animal.
-//
-// tamano: 'pequeño' (más pequeño que un gato), 'mediano' (como un gato o un perro pequeño),
-//         'grande' (más grande que un perro mediano)
-
 const NO_TOCAR = 'No le dé comida ni agua.';
 
 const especies = [
