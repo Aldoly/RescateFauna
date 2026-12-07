@@ -127,6 +127,13 @@ RescateFauna/
 | POST | `/api/consultas/puntos-criticos/recalcular` | Agrupa reportes cercanos |
 | GET | `/api/consultas/indices` | Índices de cada colección |
 
+## Probar la API con Postman
+
+1. Encienda el servidor (`npm run dev`).
+2. En Postman: **Import** → elija `postman/RescateFauna.postman_collection.json`.
+3. Ejecute primero **1. Autenticación → Iniciar sesión (administrador)**: el token se guarda solo.
+4. Pruebe las carpetas en orden: Inserción, Búsqueda, Consultas geoespaciales, Indexación, Actualizar y eliminar.
+
 ## Trabajo en equipo con Git
 
 ```bash
