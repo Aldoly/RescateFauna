@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo especies.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('especies');
+// Rutas CRUD del módulo especie.
+module.exports = require('../controllers/especieController');

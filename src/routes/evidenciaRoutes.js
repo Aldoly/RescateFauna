@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo evidencias.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('evidencias');
+// Rutas CRUD del módulo evidencia.
+module.exports = require('../controllers/evidenciaController');

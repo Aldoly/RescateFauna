@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo reportes.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('reportes');
+// Rutas CRUD del módulo reporte.
+module.exports = require('../controllers/reporteController');

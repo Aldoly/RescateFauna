@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo liberaciones.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('liberaciones');
+// Rutas CRUD del módulo liberacion.
+module.exports = require('../controllers/liberacionController');

@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo voluntarios.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('voluntarios');
+// Rutas CRUD del módulo voluntario.
+module.exports = require('../controllers/voluntarioController');

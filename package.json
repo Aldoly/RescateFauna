@@ -6,7 +6,6 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node src/seed.js",
     "especies": "node src/actualizar-especies.js"
   },
   "dependencies": {

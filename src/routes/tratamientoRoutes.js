@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo tratamientos.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('tratamientos');
+// Rutas CRUD del módulo tratamiento.
+module.exports = require('../controllers/tratamientoController');

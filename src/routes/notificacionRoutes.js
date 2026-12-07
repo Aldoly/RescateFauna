@@ -1,3 +1,2 @@
-// Rutas CRUD del módulo notificaciones.
-const crearRouterColeccion = require('../controllers/coleccionController');
-module.exports = crearRouterColeccion('notificaciones');
+// Rutas CRUD del módulo notificacion.
+module.exports = require('../controllers/notificacionController');
