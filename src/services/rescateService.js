@@ -1,5 +1,5 @@
 // Funciones de la lógica del sistema que usan las consultas de MongoDB
-const { getDb } = require('./db');
+const { getDb } = require('../config/db');
 
 // 1. ¿En qué área de conservación cayó un punto? ($geoIntersects)
 async function buscarArea(lng, lat) {

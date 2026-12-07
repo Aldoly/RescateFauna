@@ -1,10 +1,10 @@
 // Consultas especiales: geoespaciales, búsqueda, estadísticas e índices
 const express = require('express');
-const { getDb } = require('../db');
+const { getDb } = require('../config/db');
 const { colecciones } = require('../colecciones');
-const servicios = require('../servicios');
-const { esAdmin, requiereSesion, requiereAdmin } = require('../auth');
-const { aObjectId } = require('../convertir');
+const servicios = require('../services/rescateService');
+const { esAdmin, requiereSesion, requiereAdmin } = require('../middleware/auth');
+const { aObjectId } = require('../utils/convertir');
 
 const router = express.Router();
 

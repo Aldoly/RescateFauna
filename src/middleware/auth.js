@@ -1,7 +1,7 @@
 // Inicio de sesión: contraseñas y token firmado
 const crypto = require('crypto');
 const { ObjectId } = require('mongodb');
-const { getDb } = require('./db');
+const { getDb } = require('../config/db');
 
 const SECRETO = process.env.SESSION_SECRET || 'rescatefauna-clave-de-desarrollo';
 const DURACION_MS = 7 * 24 * 60 * 60 * 1000; // 7 días

@@ -3,7 +3,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { requiereSesion } = require('../auth');
+const { requiereSesion } = require('../middleware/auth');
 
 const router = express.Router();
 const CARPETA = path.join(__dirname, '..', '..', 'uploads');

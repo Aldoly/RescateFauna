@@ -1,7 +1,7 @@
 // Agrega o actualiza el catálogo de especies SIN borrar los demás datos.
 // Uso: npm run especies
 require('dotenv').config();
-const { conectar, cerrar } = require('./db');
+const { conectar, cerrar } = require('./config/db');
 const { especies } = require('./datos/especies');
 
 async function main() {

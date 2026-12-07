@@ -1,9 +1,9 @@
 // Panel del voluntario: ver rescates cercanos, aceptarlos y avanzar el traslado
 const express = require('express');
-const { getDb } = require('../db');
-const { aObjectId } = require('../convertir');
-const { requiereSesion } = require('../auth');
-const servicios = require('../servicios');
+const { getDb } = require('../config/db');
+const { aObjectId } = require('../utils/convertir');
+const { requiereSesion } = require('../middleware/auth');
+const servicios = require('../services/rescateService');
 
 const router = express.Router();
 const RADIO_KM = 30;

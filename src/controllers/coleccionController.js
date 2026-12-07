@@ -1,23 +1,23 @@
-// Rutas CRUD (crear, leer, actualizar y eliminar) para las 14 colecciones.
-// Ejemplo: GET /api/reportes, POST /api/reportes, PUT /api/reportes/:id ...
 const express = require('express');
-const { getDb } = require('../db');
-const { colecciones } = require('../colecciones');
-const { aObjectId, convertirDocumento, limpiar } = require('../convertir');
-const servicios = require('../servicios');
-const { esAdmin, requiereSesion, requiereAdmin } = require('../auth');
+const { getDb } = require('../config/db');
+const modelos = require('../models');
+const { aObjectId, convertirDocumento, limpiar } = require('../utils/convertir');
+const servicios = require('../services/rescateService');
+const { esAdmin, requiereSesion, requiereAdmin } = require('../middleware/auth');
 
+function crearRouterColeccion(nombreColeccion) {
 const router = express.Router();
+
 
 // Colecciones que cualquier usuario con sesión puede leer (para los formularios y el mapa)
 const LECTURA_GENERAL = ['especies', 'areas_conservacion', 'centros_rescate'];
 // Colecciones donde un usuario normal solo ve sus propios documentos
 const SOLO_PROPIOS = ['reportes', 'notificaciones'];
 
-// Revisa que la colección exista antes de cualquier ruta
-router.param('coleccion', (req, res, next, nombre) => {
-  if (!colecciones[nombre]) return res.status(404).json({ error: `La colección "${nombre}" no existe` });
-  req.definicion = colecciones[nombre];
+// La ruta queda vinculada a una colección específica.
+router.use((req, res, next) => {
+  req.coleccion = nombreColeccion;
+  req.definicion = modelos[nombreColeccion].definicion;
   next();
 });
 
@@ -26,7 +26,7 @@ router.use(requiereSesion);
 
 // Permisos de lectura según el rol
 function permisoLectura(req, res, next) {
-  const { coleccion } = req.params;
+  const coleccion = req.coleccion;
   if (esAdmin(req) || LECTURA_GENERAL.includes(coleccion)) return next();
   if (SOLO_PROPIOS.includes(coleccion)) {
     req.filtroPropio = { usuario_id: req.usuario._id };
@@ -38,14 +38,14 @@ function permisoLectura(req, res, next) {
 // Un usuario normal solo puede crear reportes (a su nombre)
 function permisoCrear(req, res, next) {
   if (esAdmin(req)) return next();
-  if (req.params.coleccion === 'reportes') {
+  if (req.coleccion === 'reportes') {
     req.body = { ...req.body, usuario_id: String(req.usuario._id) };
     delete req.body.estado;
     delete req.body.centro_id;
     return next();
   }
   // Ciudadanos y voluntarios pueden registrar sus propias donaciones
-  if (req.params.coleccion === 'donaciones') {
+  if (req.coleccion === 'donaciones') {
     const monto = Number(req.body?.monto);
     if (!monto || monto <= 0 || monto > 10000000) return res.status(400).json({ error: 'Escriba un monto válido.' });
     if (!['SINPE Móvil', 'transferencia', 'efectivo'].includes(req.body?.metodo)) return res.status(400).json({ error: 'Escoja cómo va a hacer la donación.' });
@@ -57,9 +57,9 @@ function permisoCrear(req, res, next) {
 
 // LISTAR con búsqueda y filtros
 // /api/reportes?q=perezoso&estado=pendiente&orden=-fecha_reporte&limite=50
-router.get('/:coleccion', permisoLectura, async (req, res, next) => {
+router.get('/', permisoLectura, async (req, res, next) => {
   try {
-    const { coleccion } = req.params;
+    const coleccion = req.coleccion;
     const { q, orden, limite = 200, conLimite, ...filtros } = req.query;
     const definicion = req.definicion;
     const consulta = { ...(req.filtroPropio || {}) };
@@ -104,20 +104,20 @@ router.get('/:coleccion', permisoLectura, async (req, res, next) => {
 });
 
 // OBTENER uno
-router.get('/:coleccion/:id', permisoLectura, async (req, res, next) => {
+router.get('/:id', permisoLectura, async (req, res, next) => {
   try {
     const id = aObjectId(req.params.id);
     if (!id) return res.status(400).json({ error: 'Id inválido' });
-    const doc = await getDb().collection(req.params.coleccion).findOne({ _id: id, ...(req.filtroPropio || {}) });
+    const doc = await getDb().collection(req.coleccion).findOne({ _id: id, ...(req.filtroPropio || {}) });
     if (!doc) return res.status(404).json({ error: 'No encontrado' });
-    res.json(limpiar(req.params.coleccion, doc));
+    res.json(limpiar(req.coleccion, doc));
   } catch (err) { next(err); }
 });
 
 // CREAR
-router.post('/:coleccion', permisoCrear, async (req, res, next) => {
+router.post('/', permisoCrear, async (req, res, next) => {
   try {
-    const { coleccion } = req.params;
+    const coleccion = req.coleccion;
     const { doc, errores } = convertirDocumento(req.definicion, req.body || {}, true);
     if (errores.length) return res.status(400).json({ error: errores.join('. ') });
 
@@ -131,9 +131,9 @@ router.post('/:coleccion', permisoCrear, async (req, res, next) => {
 });
 
 // ACTUALIZAR
-router.put('/:coleccion/:id', requiereAdmin, async (req, res, next) => {
+router.put('/:id', requiereAdmin, async (req, res, next) => {
   try {
-    const { coleccion } = req.params;
+    const coleccion = req.coleccion;
     const id = aObjectId(req.params.id);
     if (!id) return res.status(400).json({ error: 'Id inválido' });
 
@@ -154,14 +154,14 @@ router.put('/:coleccion/:id', requiereAdmin, async (req, res, next) => {
 });
 
 // ELIMINAR
-router.delete('/:coleccion/:id', requiereAdmin, async (req, res, next) => {
+router.delete('/:id', requiereAdmin, async (req, res, next) => {
   try {
     const id = aObjectId(req.params.id);
     if (!id) return res.status(400).json({ error: 'Id inválido' });
-    if (req.params.coleccion === 'usuarios' && String(id) === String(req.usuario._id)) {
+    if (req.coleccion === 'usuarios' && String(id) === String(req.usuario._id)) {
       return res.status(400).json({ error: 'No puede eliminar su propia cuenta de administrador.' });
     }
-    const r = await getDb().collection(req.params.coleccion).deleteOne({ _id: id });
+    const r = await getDb().collection(req.coleccion).deleteOne({ _id: id });
     if (!r.deletedCount) return res.status(404).json({ error: 'No encontrado' });
     res.json({ eliminado: true });
   } catch (err) { next(err); }
@@ -359,4 +359,7 @@ async function despuesDeActualizar(coleccion, anterior, nuevo) {
   }
 }
 
-module.exports = router;
+return router;
+}
+
+module.exports = crearRouterColeccion;

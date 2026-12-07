@@ -1,8 +1,8 @@
 // Rutas para crear cuenta, iniciar sesión y ver el usuario actual
 const express = require('express');
-const { getDb } = require('../db');
-const { encriptarContrasena, aPunto } = require('../convertir');
-const { verificarContrasena, crearToken, requiereSesion } = require('../auth');
+const { getDb } = require('../config/db');
+const { encriptarContrasena, aPunto } = require('../utils/convertir');
+const { verificarContrasena, crearToken, requiereSesion } = require('../middleware/auth');
 
 const router = express.Router();
 

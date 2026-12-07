@@ -1,0 +1,16 @@
+module.exports = {
+  usuarios: require('./Usuario'),
+  voluntarios: require('./Voluntario'),
+  centros_rescate: require('./CentroRescate'),
+  areas_conservacion: require('./AreaConservacion'),
+  especies: require('./Especie'),
+  reportes: require('./Reporte'),
+  evidencias: require('./Evidencia'),
+  traslados: require('./Traslado'),
+  pacientes: require('./Paciente'),
+  tratamientos: require('./Tratamiento'),
+  liberaciones: require('./Liberacion'),
+  notificaciones: require('./Notificacion'),
+  donaciones: require('./Donacion'),
+  puntos_criticos: require('./PuntoCritico'),
+};
