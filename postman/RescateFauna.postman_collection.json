@@ -1,0 +1,780 @@
+{
+  "info": {
+    "name": "RescateFauna API",
+    "description": "Peticiones de la API de RescateFauna (DSC101). Primero ejecute \"Iniciar sesión (administrador)\": el token se guarda solo y lo usan las demás peticiones.\\n\\nRequisito: el servidor encendido con npm run dev.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "reporteId",
+      "value": ""
+    },
+    {
+      "key": "reporteCodigo",
+      "value": "REP-0001"
+    },
+    {
+      "key": "especieId",
+      "value": ""
+    },
+    {
+      "key": "centroId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "Iniciar sesión (administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Devuelve el token. Se guarda solo en la variable {{token}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin@rescatefauna.cr\",\n  \"contrasena\": \"demo1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test('Inicia sesión', () => pm.expect(r.token).to.be.a('string'));",
+                  "pm.collectionVariables.set('token', r.token);",
+                  "pm.collectionVariables.set('usuarioId', r.usuario._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión (ciudadano)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Cambia el token por el de la ciudadana María.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"maria.fernandez@correo.cr\",\n  \"contrasena\": \"demo1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.test('Inicia sesión', () => pm.expect(r.token).to.be.a('string'));",
+                  "pm.collectionVariables.set('token', r.token);",
+                  "pm.collectionVariables.set('usuarioId', r.usuario._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "description": "Inserta un usuario nuevo con rol ciudadano.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Persona de Prueba\",\n  \"correo\": \"prueba.postman@correo.cr\",\n  \"telefono\": \"8888-0000\",\n  \"contrasena\": \"123456\",\n  \"rol\": \"ciudadano\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Usuario de la sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/yo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "yo"
+              ]
+            },
+            "description": "Muestra quién tiene la sesión iniciada."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Inserción",
+      "item": [
+        {
+          "name": "Insertar reporte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reportes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes"
+              ]
+            },
+            "description": "insertOne en reportes. Además busca el área de conservación ($geoIntersects), los voluntarios cercanos ($geoNear) y crea notificaciones.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"causa\": \"atropello\",\n  \"descripcion\": \"Perezoso en la orilla de la calle, se mueve poco\",\n  \"direccion_referencia\": \"San Pedro, Montes de Oca\",\n  \"prioridad\": \"alta\",\n  \"especie_nombre\": \"Perezoso de dos dedos\",\n  \"ubicacion\": {\n    \"lat\": 9.9333,\n    \"lng\": -84.05\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde bien', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('reporteId', r._id);",
+                  "pm.collectionVariables.set('reporteCodigo', r.codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insertar especie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/especies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especies"
+              ]
+            },
+            "description": "insertOne en especies.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_comun\": \"Kinkajú\",\n  \"nombre_cientifico\": \"Potos flavus\",\n  \"grupo\": \"mamíferos\",\n  \"categoria\": \"mamifero\",\n  \"colores\": [\n    \"café\",\n    \"naranja\"\n  ],\n  \"tamano\": \"mediano\",\n  \"senas\": [\n    \"cola larga que agarra\",\n    \"activo de noche\"\n  ],\n  \"peligrosa\": true,\n  \"indicaciones_manejo\": \"Puede morder. Use guantes y no le dé comida.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde bien', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('especieId', r._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insertar donación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/donaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones"
+              ]
+            },
+            "description": "Primero ejecute \"Listar centros de rescate\" (carpeta 3) para llenar {{centroId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"centro_id\": \"{{centroId}}\",\n  \"monto\": 5000,\n  \"moneda\": \"CRC\",\n  \"metodo\": \"SINPE Móvil\",\n  \"comentario\": \"Prueba desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Búsqueda",
+      "item": [
+        {
+          "name": "Listar reportes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes"
+              ]
+            },
+            "description": "find() en reportes, ordenado del más reciente."
+          }
+        },
+        {
+          "name": "Reportes pendientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes?estado=pendiente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "pendiente"
+                }
+              ]
+            },
+            "description": "Filtro por estado."
+          }
+        },
+        {
+          "name": "Buscar reportes por texto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes?q=perezoso",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "perezoso"
+                }
+              ]
+            },
+            "description": "Búsqueda con expresión regular en varios campos."
+          }
+        },
+        {
+          "name": "Buscar especies (índice de texto)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/especies?q=mono",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especies"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "mono"
+                }
+              ]
+            },
+            "description": "Usa el índice de texto ($text) de especies."
+          }
+        },
+        {
+          "name": "Obtener un reporte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/{{reporteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "{{reporteId}}"
+              ]
+            },
+            "description": "findOne por _id. Primero ejecute \"Insertar reporte\"."
+          }
+        },
+        {
+          "name": "Seguimiento de un reporte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/seguimiento/{{reporteCodigo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "seguimiento",
+                "{{reporteCodigo}}"
+              ]
+            },
+            "description": "aggregate con $lookup a especies, área, centro, traslados, pacientes, tratamientos y liberaciones."
+          }
+        },
+        {
+          "name": "Listar centros de rescate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/centros_rescate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "centros_rescate"
+              ]
+            },
+            "description": "Guarda el _id del primer centro en {{centroId}} para la donación."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.length) pm.collectionVariables.set('centroId', r[0]._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "La contraseña nunca se devuelve."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Consultas geoespaciales",
+      "item": [
+        {
+          "name": "Área de conservación de un punto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/area?lat=9.9333&lng=-84.0500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "area"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "9.9333"
+                },
+                {
+                  "key": "lng",
+                  "value": "-84.0500"
+                }
+              ]
+            },
+            "description": "$geoIntersects con el índice 2dsphere de areas_conservacion."
+          }
+        },
+        {
+          "name": "5 voluntarios más cercanos (20 km)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/voluntarios-cercanos?lat=9.9333&lng=-84.0500&km=20&limite=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "voluntarios-cercanos"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "9.9333"
+                },
+                {
+                  "key": "lng",
+                  "value": "-84.0500"
+                },
+                {
+                  "key": "km",
+                  "value": "20"
+                },
+                {
+                  "key": "limite",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "$geoNear con el índice 2dsphere de voluntarios."
+          }
+        },
+        {
+          "name": "Centros con espacio más cercanos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/centros-cercanos?lat=9.9333&lng=-84.0500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "centros-cercanos"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "9.9333"
+                },
+                {
+                  "key": "lng",
+                  "value": "-84.0500"
+                }
+              ]
+            },
+            "description": "$geoNear + cálculo de espacio disponible."
+          }
+        },
+        {
+          "name": "Recalcular puntos críticos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/puntos-criticos/recalcular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "puntos-criticos",
+                "recalcular"
+              ]
+            },
+            "description": "Agrupa ($group) reportes de la misma causa que caen cerca.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Indexación y estadísticas",
+      "item": [
+        {
+          "name": "Ver índices de cada colección",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/indices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "indices"
+              ]
+            },
+            "description": "Lista los índices: 2dsphere, de texto y únicos."
+          }
+        },
+        {
+          "name": "Estadísticas (agregaciones)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consultas/estadisticas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consultas",
+                "estadisticas"
+              ]
+            },
+            "description": "aggregate con $group, $sort, $lookup para el panel del administrador."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Actualizar y eliminar",
+      "item": [
+        {
+          "name": "Actualizar estado del reporte",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/{{reporteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "{{reporteId}}"
+              ]
+            },
+            "description": "updateOne con $set. Le llega un aviso a quien reportó.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"asignado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Actualizar especie",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/especies/{{especieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especies",
+                "{{especieId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"indicaciones_manejo\": \"Use guantes gruesos. No lo toque si está despierto.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar reporte de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/{{reporteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "{{reporteId}}"
+              ]
+            },
+            "description": "deleteOne. Borra el reporte creado en \"Insertar reporte\"."
+          }
+        },
+        {
+          "name": "Eliminar especie de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/especies/{{especieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especies",
+                "{{especieId}}"
+              ]
+            },
+            "description": "deleteOne. Borra la especie creada en \"Insertar especie\"."
+          }
+        }
+      ]
+    }
+  ]
+}
