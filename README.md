@@ -10,18 +10,17 @@ Hay que tener instalado Node.js, MongoDB y MongoDB Compass.
 
 1. Crear la base de datos: en Compass conectarse a `localhost:27017`, abrir la consola de abajo (_MONGOSH) y pegar lo que está en `scripts/Crear_RescateFauna_Compass.js`. Eso crea la base RescateFaunaDB con las 14 colecciones y los índices.
 
-2. En la terminal, dentro de la carpeta del proyecto:
+2. En la misma consola pegar lo que está en `scripts/Datos_Prueba_Compass.js`. Eso carga los datos de prueba: usuarios, voluntarios, centros de rescate, áreas de conservación, especies, reportes, etc. Ojo que borra lo que haya y lo vuelve a cargar.
+
+3. En la terminal, dentro de la carpeta del proyecto:
 
 ```
 npm install
 copy .env.example .env
-npm run especies
 npm run dev
 ```
 
-3. Abrir http://localhost:3000
-
-`npm run especies` es para cargar las especies de animales.
+4. Abrir http://localhost:3000
 
 ## Usuarios para probar
 
@@ -36,7 +35,7 @@ Solo puede haber un administrador. Cuando alguien se registra en la página esco
 ## Carpetas
 
 - `public` - la página (html, css y js)
-- `scripts` - script para crear la base en Compass
+- `scripts` - scripts para crear la base y cargar los datos de prueba en Compass
 - `postman` - colección para probar la API
 - `src/config` - conexión a Mongo
 - `src/models` - las colecciones
