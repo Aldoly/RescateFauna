@@ -455,6 +455,44 @@ input, select, textarea {
   background: #fff;
   color: var(--tinta);
 }
+/* Listas desplegables (Chrome y Edge permiten darles estilo propio) */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  select::picker-icon { color: var(--musgo); transition: rotate .15s; }
+  select:open::picker-icon { rotate: 180deg; }
+  ::picker(select) {
+    margin-top: 4px;
+    padding: .35rem;
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(30, 58, 43, .14);
+    max-height: 340px;
+    overflow-y: auto;
+  }
+  select option {
+    padding: .45rem .65rem;
+    border-radius: 6px;
+    color: var(--tinta);
+    font-weight: 400;
+    font-size: .93rem;
+    cursor: pointer;
+  }
+  select option::checkmark { display: none; }
+  select option:hover,
+  select option:focus-visible { background: var(--liquen); outline: none; }
+  select option:checked { background: var(--hoja); color: #fff; font-weight: 600; }
+  select option[value=""] { color: #7a8477; }
+  select optgroup {
+    padding-top: .35rem;
+    font-weight: 700;
+    font-size: .78rem;
+    color: var(--corteza);
+  }
+  select optgroup + optgroup { border-top: 1px solid var(--liquen); margin-top: .25rem; }
+}
+
 input:focus, select:focus, textarea:focus {
   border-color: var(--hoja);
   outline: 2px solid rgba(47, 107, 63, .25);
@@ -1200,7 +1238,33 @@ dialog form { display: flex; flex-direction: column; max-height: 92vh; }
 .tabla-datos th { width: 32%; }
 
 /* Control de capas del mapa */
-.leaflet-control-layers { font-family: var(--fuente-texto); border-radius: 10px !important; }
+.leaflet-control-layers {
+  font-family: var(--fuente-texto);
+  border-radius: 10px !important;
+  border: 1px solid var(--linea) !important;
+  box-shadow: 0 2px 8px rgba(30, 58, 43, .12) !important;
+}
+.leaflet-control-layers-expanded { padding: .5rem .75rem .5rem .6rem; }
+.leaflet-control-layers label {
+  display: block;
+  margin: 0;
+  padding: .3rem 0;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.leaflet-control-layers label > span,
+.leaflet-control-layers label > div { display: flex; align-items: center; gap: .5rem; }
+.leaflet-control-layers input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--hoja);
+  cursor: pointer;
+}
+.leaflet-control-layers input[type=checkbox]:focus { outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .reportar-lateral { position: static; }
