@@ -877,12 +877,6 @@ const Vistas = {
         <h1>Voluntarios cercanos</h1>
         <p>Haga clic en el mapa donde está el animal. Le mostramos los voluntarios disponibles más cercanos, del más cercano al más lejano.</p>
       </div></div>
-      <form class="herramientas" id="formCerca">
-        <div class="filtro"><label for="c_km">Distancia máxima</label>
-          <select id="c_km" name="km"><option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="50">50 km</option></select></div>
-        <div class="filtro"><label for="c_lim">Cantidad</label>
-          <select id="c_lim" name="limite"><option>3</option><option selected>5</option><option>10</option></select></div>
-      </form>
       <div class="leyenda">
         <span><i class="punto-leyenda" style="background:#A47148"></i>Voluntario disponible</span>
         <span><i class="punto-leyenda" style="background:#B8B0A4"></i>No disponible</span>
@@ -939,9 +933,9 @@ const Vistas = {
     const buscar = async (lat, lng) => {
       ultimo = { lat, lng };
       const idPedido = ++pidiendo;
-      const f = document.getElementById('formCerca');
-      const kmMax = Number(f.km.value);
-      const lista = await API.voluntariosCercanos(lat, lng, kmMax, f.limite.value);
+      // Se buscan los 5 voluntarios disponibles más cercanos a menos de 20 km
+      const kmMax = 20;
+      const lista = await API.voluntariosCercanos(lat, lng, kmMax, 5);
       if (idPedido !== pidiendo) return; // hubo un clic más reciente
 
       busqueda.clearLayers();
@@ -962,7 +956,7 @@ const Vistas = {
           <li><span class="num-circulo">${i + 1}</span><span class="lista-texto"><strong>${esc(v.usuario?.nombre || 'Voluntario')}</strong><br>
           <small>${v.usuario?.telefono ? `${esc(v.usuario.telefono)} · ` : ''}${v.tiene_vehiculo ? esc(v.tipo_vehiculo) : 'sin vehículo'}${v.hora_inicio ? ` · ${esc(v.hora_inicio)}–${esc(v.hora_fin || '')}` : ''}</small></span>
           <span class="distancia">${km(v.distancia_m)}</span></li>`).join('')}</ol>`
-          : '<p>No hay voluntarios disponibles en esa distancia. Pruebe con una distancia mayor.</p>'}
+          : '<p>No hay voluntarios disponibles a menos de 20 km de ese lugar.</p>'}
         <button class="btn btn-secundario btn-chico" id="btnLimpiar" type="button">Hacer otra búsqueda</button>`;
       document.getElementById('btnLimpiar').onclick = () => {
         busqueda.clearLayers();
@@ -973,9 +967,6 @@ const Vistas = {
     };
 
     mapa.on('click', (e) => buscar(e.latlng.lat, e.latlng.lng).catch((err) => aviso(err.message, 'error')));
-    document.getElementById('formCerca').addEventListener('change', () => {
-      if (ultimo) buscar(ultimo.lat, ultimo.lng).catch((err) => aviso(err.message, 'error'));
-    });
   },
 
   // ================= NOTIFICACIONES (administrador) =================

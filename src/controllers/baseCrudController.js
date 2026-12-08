@@ -1,6 +1,7 @@
 const express = require('express');
 const { getDb } = require('../config/db');
 const modelos = require('../models');
+const { GRUPOS, GRUPOS_TIPO } = require('../colecciones');
 const { aObjectId, convertirDocumento, limpiar } = require('../utils/convertir');
 const servicios = require('../services/rescateService');
 const { esAdmin, requiereSesion, requiereAdmin } = require('../middleware/auth');
@@ -172,7 +173,7 @@ router.delete('/:id', requiereAdmin, async (req, res, next) => {
 // ---------------------------------------------------------------
 
 // Si el usuario escribió un animal que no está en el catálogo, se agrega a especies
-async function buscarOCrearEspecie(nombre, categoria = null) {
+async function buscarOCrearEspecie(nombre, categoria = null, grupo = null) {
   const limpio = String(nombre || '').trim().replace(/\s+/g, ' ');
   if (!limpio) return null;
   const especies = getDb().collection('especies');
@@ -183,7 +184,7 @@ async function buscarOCrearEspecie(nombre, categoria = null) {
   const r = await especies.insertOne({
     nombre_comun: nombreBonito,
     nombre_cientifico: '',
-    grupo: null,
+    grupo: grupo || null,
     categoria: categoria || null,
     colores: [],
     tamano: null,
@@ -216,7 +217,13 @@ async function antesDeCrear(coleccion, doc, cuerpo = {}) {
       if (doc.correo) doc.correo = doc.correo.toLowerCase();
       break;
     case 'reportes': {
-      if (!doc.especie_id && cuerpo.especie_nombre) doc.especie_id = await buscarOCrearEspecie(cuerpo.especie_nombre, doc.tipo_animal);
+      // La guía manda el tipo exacto (perezoso, ave...). Aquí se guarda la clase: mamíferos, aves, reptiles o anfibios
+      const categoria = GRUPOS.includes(doc.tipo_animal) ? null : doc.tipo_animal;
+      if (categoria) {
+        const clase = Object.entries(GRUPOS_TIPO).find(([, tipos]) => tipos.includes(categoria));
+        doc.tipo_animal = clase ? clase[0].toLowerCase() : null;
+      }
+      if (!doc.especie_id && cuerpo.especie_nombre) doc.especie_id = await buscarOCrearEspecie(cuerpo.especie_nombre, categoria, doc.tipo_animal);
       if (doc.causa !== 'otro') doc.causa_detalle = '';
       doc.codigo = await servicios.siguienteCodigo('reportes', 'codigo', 'REP-');
       doc.fecha_reporte = ahora;

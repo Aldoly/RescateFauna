@@ -14,6 +14,8 @@ const ETIQUETAS_TIPO = {
   perezoso: 'Perezoso', mono: 'Mono', felino: 'Felino (gato salvaje)', mamifero: 'Otro mamífero',
   ave: 'Ave', serpiente: 'Serpiente', reptil: 'Lagartija, iguana o cocodrilo', tortuga: 'Tortuga', rana: 'Rana o sapo'
 };
+// El reporte solo pide la clase del animal
+const ETIQUETAS_GRUPO = { 'mamíferos': 'Mamíferos', aves: 'Aves', reptiles: 'Reptiles', anfibios: 'Anfibios' };
 const GRUPOS_TIPO = {
   Mamíferos: ['perezoso', 'mono', 'felino', 'mamifero'],
   Aves: ['ave'],
@@ -109,7 +111,7 @@ const colecciones = {
       codigo: { tipo: 'texto', label: 'Código', auto: true },
       usuario_id: { tipo: 'ref', ref: 'usuarios', label: 'Reportado por' },
       especie_id: { tipo: 'ref', ref: 'especies', label: 'Especie' },
-      tipo_animal: { tipo: 'select', label: 'Tipo de animal', opciones: CATEGORIAS, etiquetas: ETIQUETAS_TIPO, grupos: GRUPOS_TIPO },
+      tipo_animal: { tipo: 'select', label: 'Tipo de animal', opciones: GRUPOS, etiquetas: ETIQUETAS_GRUPO },
       causa: { tipo: 'select', label: 'Causa', opciones: CAUSAS, requerido: true },
       causa_detalle: { tipo: 'texto', label: 'Otra causa (explique)' },
       descripcion: { tipo: 'textarea', label: '¿Cómo está el animal?', requerido: true },
@@ -250,4 +252,4 @@ const colecciones = {
   }
 };
 
-module.exports = { colecciones, CAUSAS, GRUPOS, CATEGORIAS };
+module.exports = { colecciones, CAUSAS, GRUPOS, CATEGORIAS, GRUPOS_TIPO };
